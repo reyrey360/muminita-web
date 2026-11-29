@@ -6,17 +6,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MumiNita - Almacén de Ropa Infantil</title>
     <meta name="description"
-        content="MumiNita, vistiendo sonrisas en cada costura. Fabricamos sueños en forma de ropa infantil en Palmira. Ropa hermosa y de alta calidad para bebés, niñas y niños.">
+        content="MumiNita, vistiendo sonrisas en cada costura. Fabricamos sueños en forma de ropa infantil en Palmira. Vestidos a medida para bautizos, primeras comuniones, cumpleaños y prendas únicas para bebés, niñas y niños.">
+
+    <!-- Favicon & App Icons -->
+    <link rel="icon" type="image/png" href="Imagen/Logo/MumiPanda.png">
+    <link rel="apple-touch-icon" href="Imagen/Logo/MumiPanda.png">
+
+    <!-- Open Graph / Social Media -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_CO">
+    <meta property="og:title" content="MumiNita - Boutique Infantil & Diseños a Medida en Palmira">
+    <meta property="og:description"
+        content="Vistiendo sonrisas en cada costura. Ropa infantil de alta calidad para bebés, niñas y niños, bautizos y primeras comuniones.">
+    <meta property="og:image" content="assets/mumi-hero-new.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#8E44AD">
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Quicksand:wght@500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap"
         rel="stylesheet">
     <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=20261128">
     <!-- Supabase SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -24,80 +39,124 @@
 <body>
     <!-- Navbar -->
     <header class="navbar">
+        <div class="announcement-bar">
+            <span><i class="fa-solid fa-star"></i> Envíos a toda Colombia &bull; Diseños sobre medida en Palmira &bull; Atención directa por WhatsApp</span>
+        </div>
         <div class="container nav-container">
-            <a href="#" class="logo">
-                <img src="Imagen/Logo/MumiPanda.png" alt="MumiPanda Logo" style="height: 120px; width: auto;">
+            <a href="#inicio" class="logo">
+                <img src="Imagen/Logo/MumiPanda.png" alt="MumiPanda Logo" class="logo-img" decoding="async">
+                <span class="logo-text">MumiNita</span>
             </a>
-            <nav class="nav-links">
+            <nav class="nav-links" aria-label="Navegación principal">
                 <a href="#inicio" class="active">Inicio</a>
                 <a href="#coleccion">Colección</a>
-                <a href="#destacados">Destacados</a>
+                <a href="#destacados">Catálogo</a>
                 <a href="#nosotros">Nosotros</a>
             </nav>
             <div class="nav-actions">
-                <button class="cart-btn" id="cartBtn" aria-label="Ver carrito">
+                <button type="button" class="nav-guide-btn" id="openSizeGuideNavBtn" title="Guía de Tallas">
+                    <i class="fa-solid fa-ruler-combined"></i>
+                    <span>Tallas</span>
+                </button>
+                <button type="button" class="cart-btn" id="cartBtn" aria-label="Ver carrito">
                     <i class="fa-solid fa-basket-shopping"></i>
                     <span class="cart-count">0</span>
                 </button>
-                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menú">
+                <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menú">
                     <i class="fa-solid fa-bars"></i>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Mobile Menu Overlay -->
-    <div class="mobile-menu" id="mobileMenu">
-        <button class="close-menu-btn" id="closeMenuBtn" aria-label="Cerrar menú">
+    <!-- Mobile Menu Overlay & Drawer -->
+    <div class="mobile-menu-overlay" id="mobileMenuOverlay"></div>
+    <div class="mobile-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-label="Menú móvil">
+        <button type="button" class="close-menu-btn" id="closeMenuBtn" aria-label="Cerrar menú">
             <i class="fa-solid fa-xmark"></i>
         </button>
         <a href="#inicio" class="mobile-link">Inicio</a>
         <a href="#coleccion" class="mobile-link">Colección</a>
-        <a href="#destacados" class="mobile-link">Destacados</a>
+        <a href="#destacados" class="mobile-link">Catálogo</a>
         <a href="#nosotros" class="mobile-link">Nosotros</a>
+        <button type="button" class="mobile-action-btn" id="mobileSizeGuideBtn">
+            <i class="fa-solid fa-ruler-combined"></i> Guía de Tallas
+        </button>
+        <button type="button" class="btn btn-design mobile-design-btn" id="mobileCustomDesignBtn">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Diseño Personalizado
+        </button>
     </div>
 
     <!-- Notification Toast -->
-    <div class="toast" id="toast">
+    <div class="toast" id="toast" role="status" aria-live="polite">
         <i class="fa-solid fa-check-circle"></i> Item añadido al carrito
     </div>
 
     <!-- Custom Design Modal -->
-    <div id="customDesignModal" class="modal">
-        <div class="modal-content">
-            <span class="close-modal" id="closeCustomDesignModal">&times;</span>
-            <h2>Solicitar Diseño Personalizado</h2>
-            <div class="modal-body">
-                <form id="customDesignForm">
-                    <div class="form-group">
-                        <label for="customDesignSize">Talla *</label>
-                        <select id="customDesignSize" required>
-                            <option value="">Selecciona una talla</option>
-                            <option value="Talla 00">Talla 00</option>
-                            <option value="Talla 0">Talla 0</option>
-                            <option value="Talla 1">Talla 1</option>
-                            <option value="Talla 2">Talla 2</option>
-                            <option value="Talla 4">Talla 4</option>
-                            <option value="Talla 6">Talla 6</option>
-                            <option value="Talla 8">Talla 8</option>
-                            <option value="Talla 10">Talla 10</option>
-                            <option value="Talla 12">Talla 12</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="customDesignColor">Color Preferido *</label>
-                        <input type="text" id="customDesignColor" placeholder="Ej: Rosa, Azul, Blanco" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="customDesignObservations">Observaciones Adicionales</label>
-                        <textarea id="customDesignObservations" placeholder="Describe tu idea..." rows="4"></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
-                        <i class="fa-brands fa-whatsapp"></i> Enviar por WhatsApp
-                    </button>
-                </form>
+    <div id="customDesignModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="customDesignTitle">
+        <div class="modal-content custom-design-modal">
+            <button type="button" class="close-modal close-modal-light" id="closeCustomDesignModal" aria-label="Cerrar">&times;</button>
+            <div class="custom-design-header">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <h2 id="customDesignTitle">Solicitar Diseño Personalizado</h2>
+                <p>Cuéntanos tu idea y confeccionamos una prenda única hecha a medida</p>
             </div>
+            <form id="customDesignForm">
+                <div class="form-group">
+                    <label>Ocasión Especial</label>
+                    <div class="occasion-pills" id="occasionPills">
+                        <button type="button" class="occasion-pill active" data-occasion="Cumpleaños">Cumpleaños</button>
+                        <button type="button" class="occasion-pill" data-occasion="Bautizo">Bautizo</button>
+                        <button type="button" class="occasion-pill" data-occasion="Primera Comunión">Primera Comunión</button>
+                        <button type="button" class="occasion-pill" data-occasion="Pajesita / Gala">Pajesita / Gala</button>
+                        <button type="button" class="occasion-pill" data-occasion="Otro evento">Otro</button>
+                    </div>
+                    <input type="hidden" id="customDesignOccasion" value="Cumpleaños">
+                </div>
+
+                <div class="form-group">
+                    <div class="label-with-action">
+                        <label for="customDesignSize">Talla *</label>
+                        <button type="button" class="inline-link-btn" id="customDesignSizeGuideLink">
+                            <i class="fa-solid fa-ruler-combined"></i> Ver guía de tallas
+                        </button>
+                    </div>
+                    <select id="customDesignSize" required>
+                        <option value="">Selecciona una talla</option>
+                        <option value="Talla 00 (Recién nacido)">Talla 00 (Recién nacido)</option>
+                        <option value="Talla 0 (0 - 3 meses)">Talla 0 (0 - 3 meses)</option>
+                        <option value="Talla 1 (3 - 6 meses)">Talla 1 (3 - 6 meses)</option>
+                        <option value="Talla 2 (1 - 2 años)">Talla 2 (1 - 2 años)</option>
+                        <option value="Talla 4 (3 - 4 años)">Talla 4 (3 - 4 años)</option>
+                        <option value="Talla 6 (5 - 6 años)">Talla 6 (5 - 6 años)</option>
+                        <option value="Talla 8 (7 - 8 años)">Talla 8 (7 - 8 años)</option>
+                        <option value="Talla 10 (9 - 10 años)">Talla 10 (9 - 10 años)</option>
+                        <option value="Talla 12 (11 - 12 años)">Talla 12 (11 - 12 años)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="customDesignColor">Color Preferido *</label>
+                    <div class="color-swatches" id="colorSwatches" aria-label="Colores sugeridos">
+                        <button type="button" class="color-swatch" data-color="Rosa Pastel" style="--swatch: #FADBD8;" title="Rosa Pastel"></button>
+                        <button type="button" class="color-swatch" data-color="Blanco / Marfil" style="--swatch: #FDFEFE;" title="Blanco / Marfil"></button>
+                        <button type="button" class="color-swatch" data-color="Lila / Morado" style="--swatch: #D2B4DE;" title="Lila / Morado"></button>
+                        <button type="button" class="color-swatch" data-color="Azul Cielo" style="--swatch: #AED6F1;" title="Azul Cielo"></button>
+                        <button type="button" class="color-swatch" data-color="Dorado / Beige" style="--swatch: #F9E79F;" title="Dorado / Beige"></button>
+                        <button type="button" class="color-swatch" data-color="Rojo" style="--swatch: #F1948A;" title="Rojo"></button>
+                    </div>
+                    <input type="text" id="customDesignColor" placeholder="Ej: Rosa pastel, Blanco marfil, Lila..." required>
+                </div>
+
+                <div class="form-group">
+                    <label for="customDesignObservations">Observaciones Adicionales</label>
+                    <textarea id="customDesignObservations" placeholder="Describe tu idea, temática, fecha del evento o detalles especiales..." rows="3"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">
+                    <i class="fa-brands fa-whatsapp"></i> Enviar Idea por WhatsApp
+                </button>
+            </form>
         </div>
     </div>
 
@@ -106,23 +165,22 @@
         <section id="inicio" class="hero">
             <div class="container hero-container">
                 <div class="hero-content">
-                    <span class="badge">Nueva Colección 2026</span>
+                    <span class="badge"><i class="fa-solid fa-star"></i> Nueva Colección 2026</span>
                     <h1>Fabricamos sueños en forma<br>de ropa infantil</h1>
-                    <p>Diseñamos vestidos a medida para bautizos, primeras comuniones y cumpleaños, y únicos
-                        para niños. Ropa de alta calidad en Palmira.</p>
+                    <p>Diseñamos vestidos a medida para bautizos, primeras comuniones y cumpleaños, y trajes únicos
+                        para niños. Ropa artesanal de alta calidad en Palmira.</p>
                     <div class="hero-buttons">
-                        <a href="#coleccion" class="btn btn-primary">Ver Colección</a>
-                        <a href="#nosotros" class="btn btn-secondary">Conoce Más</a>
-                        <button class="btn btn-primary" id="customDesignHeroBtn" style="background: linear-gradient(135deg, #F5B7B1, #8E44AD);">
-                            <i class="fa-solid fa-pencil"></i> Diseño Personalizado
+                        <a href="#destacados" class="btn btn-primary">Explorar Catálogo</a>
+                        <a href="#coleccion" class="btn btn-secondary">Ver Categorías</a>
+                        <button type="button" class="btn btn-design" id="customDesignHeroBtn">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Diseño Personalizado
                         </button>
                     </div>
                 </div>
                 <div class="hero-image-wrapper">
-                    <!-- Hero image will be placed here via CSS or img tag -->
                     <div class="blob-shape"></div>
                     <img src="assets/mumi-hero-new.png" alt="Niña feliz vistiendo ropa MumiNita" class="hero-img"
-                        id="heroImage"
+                        id="heroImage" fetchpriority="high" decoding="async"
                         onerror="this.src='https://images.unsplash.com/photo-1519689680058-324335c77eba?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'">
 
                     <div class="floating-card kids-card">
@@ -131,7 +189,7 @@
                     </div>
                     <div class="floating-card cotton-card">
                         <i class="fa-solid fa-feather"></i>
-                        <span>100% Fabricados con Amor </span>
+                        <span>100% Fabricados con Amor</span>
                     </div>
                 </div>
             </div>
@@ -151,19 +209,19 @@
         <section id="coleccion" class="categories">
             <div class="container text-center">
                 <h2 class="section-title">Nuestra Colección</h2>
-                <p class="section-subtitle">Encuentra el atuendo perfecto para cada etapa de su vida.</p>
+                <p class="section-subtitle">Encuentra el atuendo perfecto para cada etapa y celebración especial.</p>
 
                 <div class="categories-grid">
-                    <div class="category-card" style="--card-color: var(--pink-light);" data-category="bebes">
+                    <div class="category-card reveal" style="--card-color: var(--pink-light);" data-category="Bebes" role="button" tabindex="0">
                         <div class="category-icon">
                             <i class="fa-solid fa-baby"></i>
                         </div>
                         <h3>Bebés</h3>
-                        <p></p>
+                        <p>0 - 24 meses</p>
                         <span class="category-link">Ver productos <i class="fa-solid fa-arrow-right"></i></span>
                     </div>
 
-                    <div class="category-card" style="--card-color: var(--mint-light);" data-category="Niñas">
+                    <div class="category-card reveal" style="--card-color: var(--mint-light);" data-category="Niñas" role="button" tabindex="0">
                         <div class="category-icon">
                             <i class="fa-solid fa-child-dress"></i>
                         </div>
@@ -172,7 +230,7 @@
                         <span class="category-link">Ver productos <i class="fa-solid fa-arrow-right"></i></span>
                     </div>
 
-                    <div class="category-card" style="--card-color: var(--blue-light);" data-category="Niños">
+                    <div class="category-card reveal" style="--card-color: var(--blue-light);" data-category="Niños" role="button" tabindex="0">
                         <div class="category-icon">
                             <i class="fa-solid fa-child"></i>
                         </div>
@@ -181,7 +239,7 @@
                         <span class="category-link">Ver productos <i class="fa-solid fa-arrow-right"></i></span>
                     </div>
 
-                    <div class="category-card" style="--card-color: var(--yellow-light);" data-category="Accesorios">
+                    <div class="category-card reveal" style="--card-color: var(--yellow-light);" data-category="Accesorios" role="button" tabindex="0">
                         <div class="category-icon">
                             <i class="fa-solid fa-gift"></i>
                         </div>
@@ -190,7 +248,7 @@
                         <span class="category-link">Ver productos <i class="fa-solid fa-arrow-right"></i></span>
                     </div>
 
-                    <div class="category-card" style="--card-color: var(--purple-light);" data-category="Calzado">
+                    <div class="category-card reveal" style="--card-color: var(--purple-light);" data-category="Calzado" role="button" tabindex="0">
                         <div class="category-icon">
                             <i class="fa-solid fa-shoe-prints"></i>
                         </div>
@@ -199,7 +257,7 @@
                         <span class="category-link">Ver productos <i class="fa-solid fa-arrow-right"></i></span>
                     </div>
 
-                    <div class="category-card" style="--card-color: var(--gold-light);" data-category="Primera Comunión">
+                    <div class="category-card reveal" style="--card-color: var(--gold-light);" data-category="Primera Comunión" role="button" tabindex="0">
                         <div class="category-icon">
                             <i class="fa-solid fa-hands-praying"></i>
                         </div>
@@ -208,7 +266,7 @@
                         <span class="category-link">Ver productos <i class="fa-solid fa-arrow-right"></i></span>
                     </div>
 
-                    <div class="category-card" style="--card-color: #D6EAF8;" data-category="Bautizo">
+                    <div class="category-card reveal" style="--card-color: #D6EAF8;" data-category="Bautizo" role="button" tabindex="0">
                         <div class="category-icon">
                             <i class="fa-solid fa-dove"></i>
                         </div>
@@ -217,38 +275,104 @@
                         <span class="category-link">Ver productos <i class="fa-solid fa-arrow-right"></i></span>
                     </div>
                 </div>
-
-                <!-- Contenedor Dinámico para productos de categoría -->
-                <div id="categoryFilterSection" style="display: none; margin-top: 4rem; animation: fadeIn 0.5s;">
-                    <h3 id="currentCategoryTitle"
-                        style="font-size: 2rem; margin-bottom: 2rem; color: var(--primary-color);">Categoría</h3>
-                    <div class="products-grid" id="categoryProductsGrid">
-                        <!-- Productos filtrados se cargan aquí -->
-                    </div>
-                    <button class="btn btn-outline" id="showAllCategories" style="margin-top: 2rem;">
-                        <i class="fa-solid fa-rotate-left"></i> Ocultar productos
-                    </button>
-                </div>
             </div>
         </section>
 
-        <!-- Featured Products Section -->
+        <!-- Catalog / Featured Products Section -->
         <section id="destacados" class="featured-products">
             <div class="container">
                 <div class="section-header">
                     <div>
-                        <h2 class="section-title">Productos Destacados</h2>
-                        <p class="section-subtitle">Las prendas favoritas de esta temporada.</p>
+                        <h2 class="section-title" id="catalogSectionTitle">Productos Destacados</h2>
+                        <p class="section-subtitle" id="catalogSectionSubtitle">Las prendas favoritas de esta temporada.</p>
                     </div>
-                    <a href="#" class="btn btn-outline">Ver todo</a>
+                    <button type="button" class="btn btn-outline" id="viewAllProductsBtn">
+                        <i class="fa-solid fa-border-all"></i> Ver todo el catálogo
+                    </button>
+                </div>
+
+                <!-- Interactive Search, Pills & Sort Toolbar -->
+                <div class="catalog-toolbar">
+                    <div class="catalog-controls-top">
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                            <input type="search" id="catalogSearchInput" placeholder="Buscar vestido, traje, referencia o talla..." aria-label="Buscar productos">
+                            <button type="button" id="clearSearchBtn" class="clear-search-btn" aria-label="Limpiar búsqueda" style="display: none;">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+
+                        <div class="size-filter-box">
+                            <label for="catalogSizeFilter" class="sr-only">Filtrar por talla</label>
+                            <select id="catalogSizeFilter" aria-label="Filtrar por talla">
+                                <option value="all">Talla: Todas</option>
+                            </select>
+                        </div>
+
+                        <div class="sort-box">
+                            <label for="catalogSortSelect" class="sr-only">Ordenar productos</label>
+                            <select id="catalogSortSelect" aria-label="Ordenar productos">
+                                <option value="featured">Orden: Recomendados</option>
+                                <option value="price-asc">Precio: Menor a mayor</option>
+                                <option value="price-desc">Precio: Mayor a menor</option>
+                                <option value="discount">Ofertas primero</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="filter-pills" id="categoryFilterPills" role="tablist" aria-label="Filtrar por categoría">
+                        <button type="button" class="filter-pill active" data-filter="destacados">Destacados</button>
+                        <button type="button" class="filter-pill" data-filter="all">Todos</button>
+                        <button type="button" class="filter-pill" data-filter="Bebes">Bebés</button>
+                        <button type="button" class="filter-pill" data-filter="Niñas">Niñas</button>
+                        <button type="button" class="filter-pill" data-filter="Niños">Niños</button>
+                        <button type="button" class="filter-pill" data-filter="Accesorios">Accesorios</button>
+                        <button type="button" class="filter-pill" data-filter="Calzado">Calzado</button>
+                        <button type="button" class="filter-pill" data-filter="Primera Comunión">Primera Comunión</button>
+                        <button type="button" class="filter-pill" data-filter="Bautizo">Bautizo</button>
+                    </div>
+
+                    <div class="catalog-meta" id="catalogMetaBar">
+                        <span id="catalogResultsCount">Cargando catálogo...</span>
+                        <button type="button" class="inline-link-btn" id="resetCatalogFiltersBtn" style="display: none;">
+                            <i class="fa-solid fa-rotate-left"></i> Ver destacados
+                        </button>
+                    </div>
                 </div>
 
                 <div class="products-grid" id="productsGrid">
-                    <!-- Los productos se cargarán dinámicamente aquí vía app.js -->
-                    <div class="text-center" style="grid-column: 1 / -1; padding: 2rem;">
-                        <i class="fa-solid fa-spinner fa-spin"
-                            style="font-size: 2rem; color: var(--primary-color);"></i>
-                        <p>Cargando catálogo...</p>
+                    <!-- Skeleton loaders iniciales -->
+                    <div class="skeleton-card" aria-hidden="true">
+                        <div class="skeleton-img"></div>
+                        <div class="skeleton-body">
+                            <div class="skeleton-line short"></div>
+                            <div class="skeleton-line"></div>
+                            <div class="skeleton-line medium"></div>
+                        </div>
+                    </div>
+                    <div class="skeleton-card" aria-hidden="true">
+                        <div class="skeleton-img"></div>
+                        <div class="skeleton-body">
+                            <div class="skeleton-line short"></div>
+                            <div class="skeleton-line"></div>
+                            <div class="skeleton-line medium"></div>
+                        </div>
+                    </div>
+                    <div class="skeleton-card" aria-hidden="true">
+                        <div class="skeleton-img"></div>
+                        <div class="skeleton-body">
+                            <div class="skeleton-line short"></div>
+                            <div class="skeleton-line"></div>
+                            <div class="skeleton-line medium"></div>
+                        </div>
+                    </div>
+                    <div class="skeleton-card" aria-hidden="true">
+                        <div class="skeleton-img"></div>
+                        <div class="skeleton-body">
+                            <div class="skeleton-line short"></div>
+                            <div class="skeleton-line"></div>
+                            <div class="skeleton-line medium"></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -265,21 +389,21 @@
                             comodidad.</p>
 
                         <ul class="features-list">
-                            <li>
+                            <li class="reveal">
                                 <div class="feature-icon"><i class="fa-solid fa-leaf"></i></div>
                                 <div>
                                     <h4>Diseños de Autor</h4>
                                     <p>Cada vestido de gala y tutú es elaborado a mano en nuestro taller, garantizando que tu pequeña luzca una prenda única.</p>
                                 </div>
                             </li>
-                            <li>
+                            <li class="reveal">
                                 <div class="feature-icon"><i class="fa-solid fa-shirt"></i></div>
                                 <div>
                                     <h4>Calidad Artesanal</h4>
                                     <p>Cuidamos cada costura y detalle para que el diseño no solo sea hermoso, sino cómodo y duradero.</p>
                                 </div>
                             </li>
-                            <li>
+                            <li class="reveal">
                                 <div class="feature-icon"><i class="fa-solid fa-palette"></i></div>
                                 <div>
                                     <h4>Especialistas en Momentos Mágicos</h4>
@@ -290,11 +414,6 @@
                     </div>
                 </div>
             </div>
-
-            <!-- WhatsApp Floating Button -->
-            <a href="javascript:void(0)" class="whatsapp-float" id="whatsappFloatBtn" aria-label="Chat en WhatsApp">
-                <i class="fa-brands fa-whatsapp"></i>
-            </a>
         </section>
 
         <!-- Social Connect Section -->
@@ -303,25 +422,25 @@
                 <span class="badge">Conéctate con nosotros</span>
                 <h2>Síguenos en nuestras redes</h2>
                 <p>Descubre nuevas colecciones, promociones y momentos mágicos cada día.</p>
-                
+
                 <div class="social-cards">
-                    <a href="https://www.facebook.com/MumiNitaa/" target="_blank" class="social-card facebook">
+                    <a href="https://www.facebook.com/MumiNitaa/" target="_blank" rel="noopener noreferrer" class="social-card facebook reveal">
                         <div class="social-icon">
                             <i class="fa-brands fa-facebook-f"></i>
                         </div>
                         <h3>Facebook</h3>
                         <span>MumiNitaa</span>
                     </a>
-                    
-                    <a href="https://www.instagram.com/muminita/" target="_blank" class="social-card instagram">
+
+                    <a href="https://www.instagram.com/muminita/" target="_blank" rel="noopener noreferrer" class="social-card instagram reveal">
                         <div class="social-icon">
                             <i class="fa-brands fa-instagram"></i>
                         </div>
                         <h3>Instagram</h3>
                         <span>@muminita</span>
                     </a>
-                    
-                    <a href="https://www.tiktok.com/@muminitta" target="_blank" class="social-card tiktok">
+
+                    <a href="https://www.tiktok.com/@muminitta" target="_blank" rel="noopener noreferrer" class="social-card tiktok reveal">
                         <div class="social-icon">
                             <i class="fa-brands fa-tiktok"></i>
                         </div>
@@ -331,29 +450,28 @@
                 </div>
             </div>
         </section>
-
-
-
     </main>
 
+    <!-- WhatsApp Floating Button -->
+    <a href="javascript:void(0)" class="whatsapp-float" id="whatsappFloatBtn" aria-label="Chat en WhatsApp" title="Chatear por WhatsApp">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
 
-
-    
     <!-- Footer -->
     <footer class="footer">
         <div class="container footer-grid">
             <div class="footer-brand">
-                <a href="#" class="logo footer-logo">
-                    <img src="Imagen/Logo/MumiPanda.png" alt="MumiPanda Logo" style="height: 40px; width: auto;">
+                <a href="#inicio" class="logo footer-logo">
+                    <img src="Imagen/Logo/MumiPanda.png" alt="MumiPanda Logo" style="height: 40px; width: auto;" loading="lazy" decoding="async">
                     MumiNita
                 </a>
                 <p>Vistiendo sonrisas en cada costura. Ropa infantil llena de amor, calidad y mucha ternura.</p>
                 <div class="social-links">
-                    <a href="https://www.facebook.com/MumiNitaa/" target="_blank" aria-label="Facebook"><i
+                    <a href="https://www.facebook.com/MumiNitaa/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i
                             class="fa-brands fa-facebook-f"></i></a>
-                    <a href="https://www.instagram.com/muminita/" target="_blank" aria-label="Instagram"><i
+                    <a href="https://www.instagram.com/muminita/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i
                             class="fa-brands fa-instagram"></i></a>
-                    <a href="https://www.tiktok.com/@muminitta" target="_blank" aria-label="TikTok"><i
+                    <a href="https://www.tiktok.com/@muminitta" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><i
                             class="fa-brands fa-tiktok"></i></a>
                 </div>
                 <p class="social-text">¡Síguenos en nuestras redes sociales!</p>
@@ -374,7 +492,7 @@
                 <h4>Contáctanos</h4>
                 <ul>
                     <li>
-                        <a href="https://maps.app.goo.gl/pj1JCKax268ZkPxB9" target="_blank"
+                        <a href="https://maps.app.goo.gl/pj1JCKax268ZkPxB9" target="_blank" rel="noopener noreferrer"
                             style="color: inherit; text-decoration: none;">
                             <i class="fa-solid fa-location-dot"></i> C.C. La 26, Carrera 26 #30-25 Local 2, Palmira
                         </a>
@@ -389,10 +507,51 @@
         </div>
     </footer>
 
+    <!-- Quick View Product Modal -->
+    <div id="quickViewModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+        <div class="modal-content quick-view-content">
+            <button type="button" class="close-modal" id="closeQuickViewModal" aria-label="Cerrar vista rápida">&times;</button>
+            <div class="quick-view-grid">
+                <div class="quick-view-media">
+                    <img id="qvImg" src="" alt="">
+                    <button type="button" class="qv-zoom-btn" id="qvZoomBtn" aria-label="Ampliar imagen">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i> Ampliar
+                    </button>
+                    <div id="qvBadges" class="qv-badges"></div>
+                </div>
+                <div class="quick-view-info">
+                    <p class="product-category" id="qvMeta"></p>
+                    <h2 id="qvTitle"></h2>
+                    <div class="qv-price-wrap">
+                        <span class="price-old" id="qvPriceOld" style="display: none;"></span>
+                        <span class="price" id="qvPrice"></span>
+                    </div>
+                    <p class="qv-description" id="qvDescription"></p>
+
+                    <div class="qv-size-section" id="qvSizeSection" style="display: none;">
+                        <div class="label-with-action">
+                            <span class="qv-size-label">Selecciona una talla:</span>
+                            <button type="button" class="inline-link-btn" id="qvSizeGuideLink">
+                                <i class="fa-solid fa-ruler-combined"></i> Guía de tallas
+                            </button>
+                        </div>
+                        <div class="size-chips qv-size-chips" id="qvSizeChips"></div>
+                    </div>
+
+                    <p class="qv-stock-status" id="qvStockStatus"></p>
+
+                    <button type="button" class="btn btn-primary btn-full" id="qvAddToCartBtn">
+                        <i class="fa-solid fa-basket-shopping"></i> Añadir al carrito
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Shipping Modal -->
-    <div id="shippingModal" class="modal">
+    <div id="shippingModal" class="modal" role="dialog" aria-modal="true">
         <div class="modal-content">
-            <span class="close-modal" id="closeShippingModal">&times;</span>
+            <button type="button" class="close-modal" id="closeShippingModal" aria-label="Cerrar">&times;</button>
             <h2>Envíos y Entregas</h2>
             <div class="modal-body">
                 <div class="info-section">
@@ -418,9 +577,9 @@
     </div>
 
     <!-- Returns Modal -->
-    <div id="returnsModal" class="modal">
+    <div id="returnsModal" class="modal" role="dialog" aria-modal="true">
         <div class="modal-content">
-            <span class="close-modal" id="closeReturnsModal">&times;</span>
+            <button type="button" class="close-modal" id="closeReturnsModal" aria-label="Cerrar">&times;</button>
             <h2>Cambios y Devoluciones</h2>
             <div class="modal-body">
                 <div class="info-section">
@@ -442,9 +601,9 @@
     </div>
 
     <!-- Size Guide Modal -->
-    <div id="sizeGuideModal" class="modal">
+    <div id="sizeGuideModal" class="modal" role="dialog" aria-modal="true">
         <div class="modal-content">
-            <span class="close-modal" id="closeSizeGuideModal">&times;</span>
+            <button type="button" class="close-modal" id="closeSizeGuideModal" aria-label="Cerrar">&times;</button>
             <h2>Guía de Tallas</h2>
             <div class="modal-body">
                 <p>Nuestras tallas son estándar, pero te sugerimos revisar las medidas para asegurar el ajuste perfecto.</p>
@@ -476,9 +635,9 @@
     </div>
 
     <!-- FAQ Modal -->
-    <div id="faqModal" class="modal">
+    <div id="faqModal" class="modal" role="dialog" aria-modal="true">
         <div class="modal-content">
-            <span class="close-modal" id="closeFaqModal">&times;</span>
+            <button type="button" class="close-modal" id="closeFaqModal" aria-label="Cerrar">&times;</button>
             <h2>Preguntas Frecuentes</h2>
             <div class="modal-body">
                 <div class="faq-item">
@@ -502,9 +661,9 @@
     </div>
 
     <!-- Policy Modal -->
-    <div id="policyModal" class="modal">
+    <div id="policyModal" class="modal" role="dialog" aria-modal="true">
         <div class="modal-content">
-            <span class="close-modal" id="closePolicyModal">&times;</span>
+            <button type="button" class="close-modal" id="closePolicyModal" aria-label="Cerrar">&times;</button>
             <h2>Política de Tratamiento de Datos Personales</h2>
             <div class="modal-body">
                 <h3>1. IDENTIFICACIÓN DEL RESPONSABLE</h3>
@@ -579,23 +738,35 @@
 
     <!-- Shopping Cart Sidebar -->
     <div class="cart-overlay" id="cartOverlay"></div>
-    <div class="cart-sidebar" id="cartSidebar">
+    <div class="cart-sidebar" id="cartSidebar" role="dialog" aria-modal="true" aria-label="Carrito de compras">
         <div class="cart-header">
-            <h2>Tu Carrito</h2>
-            <div style="display: flex; align-items: center; gap: 15px;">
-                <button id="clearCartBtn" class="btn-clear-cart" title="Vaciar carrito" style="background:none; border:none; color:var(--text-light); cursor:pointer; font-size:0.9rem; display:flex; align-items:center; gap:5px;">
+            <div>
+                <h2 id="cartSidebarTitle">Tu Carrito</h2>
+                <span class="cart-step-badge" id="cartStepBadge">Paso 1 de 2 &bull; Tu selección</span>
+            </div>
+            <div class="cart-header-actions">
+                <button type="button" id="clearCartBtn" class="btn-clear-cart" title="Vaciar carrito">
                     <i class="fa-solid fa-trash-can"></i> Vaciar
                 </button>
-                <button class="close-cart-btn" id="closeCartBtn" aria-label="Cerrar carrito">
+                <button type="button" class="close-cart-btn" id="closeCartBtn" aria-label="Cerrar carrito">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
         </div>
+
+        <!-- Inline Confirm for Clear Cart -->
+        <div class="cart-inline-confirm" id="clearCartConfirm" style="display: none;">
+            <span>¿Vaciar todo el carrito?</span>
+            <div class="cart-inline-confirm-actions">
+                <button type="button" class="btn-confirm-danger" id="confirmClearCartBtn">Sí, vaciar</button>
+                <button type="button" class="btn-confirm-cancel" id="cancelClearCartBtn">Cancelar</button>
+            </div>
+        </div>
+
         <div class="cart-items" id="cartItems">
-            <!-- Los items del carrito se cargarán aquí -->
             <p class="empty-cart-msg">Tu carrito está vacío.</p>
         </div>
-        
+
         <!-- Formulario de Datos del Cliente -->
         <div class="customer-form-container" id="customerFormContainer" style="display: none;">
             <div class="customer-form-header">
@@ -632,104 +803,82 @@
                     <input type="email" id="customerEmail" name="customerEmail" placeholder="tu@email.com">
                 </div>
 
-                <div class="privacy-container" style="margin-bottom: 20px; padding: 15px; background: rgba(0,0,0,0.03); border-radius: 8px;">
-                    <div class="checkbox-group" style="display: flex; align-items: flex-start; margin-bottom: 15px;">
-                        <input type="checkbox" id="authDataCheck" name="authDataCheck" style="margin-top: 5px; margin-right: 15px; transform: scale(1.4); cursor: pointer;">
-                        <label for="authDataCheck" style="font-size: 0.95rem; cursor: pointer; color: var(--text-dark);">
-                            Acepto y autorizo el tratamiento de mis datos personales de acuerdo con la Política de Tratamiento de Información.
-                        </label>
-                    </div>
-                    <div class="checkbox-group" style="display: flex; align-items: flex-start;">
-                        <input type="checkbox" id="acceptPolicyCheck" name="acceptPolicyCheck" style="margin-top: 5px; margin-right: 15px; transform: scale(1.4); cursor: pointer;">
-                        <label for="acceptPolicyCheck" style="font-size: 0.95rem; cursor: pointer; color: var(--text-dark);">
-                            Acepto y autorizo la <a href="Doc/POLITICA-MUMINITA.pdf" target="_blank" style="color: var(--primary-color); text-decoration: underline; font-weight: bold;">Política de Tratamiento de Datos</a>.
+                <div class="privacy-container">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="authDataCheck" name="authDataCheck">
+                        <label for="authDataCheck">
+                            Acepto y autorizo el tratamiento de mis datos personales de acuerdo con la <a href="Doc/POLITICA-MUMINITA.pdf" target="_blank" rel="noopener noreferrer">Política de Tratamiento de Datos</a>.
                         </label>
                     </div>
                 </div>
 
                 <div class="form-error" id="formError" style="display: none;"></div>
+
+                <!-- Styled Inventory Warning Banner -->
+                <div class="checkout-stock-warning" id="checkoutStockWarning" style="display: none;">
+                    <p id="checkoutStockWarningText"></p>
+                    <div class="cart-inline-confirm-actions">
+                        <button type="button" class="btn-confirm-primary" id="proceedStockWarningBtn">Enviar de todas formas</button>
+                        <button type="button" class="btn-confirm-cancel" id="cancelStockWarningBtn">Revisar carrito</button>
+                    </div>
+                </div>
+
                 <button type="submit" class="btn btn-primary checkout-btn" id="confirmCheckoutBtn" disabled>
                     <i class="fa-brands fa-whatsapp"></i> Confirmar Pedido
                 </button>
             </form>
         </div>
-        
+
         <div class="cart-footer" id="cartFooter">
             <div class="cart-total">
                 <span>Total:</span>
-                <span id="cartTotal">$0.00</span>
+                <span id="cartTotal">$0</span>
             </div>
-            <button class="btn btn-primary checkout-btn" id="checkoutBtn">
+            <button type="button" class="btn btn-primary checkout-btn" id="checkoutBtn">
                 <i class="fa-brands fa-whatsapp"></i> Pedir por WhatsApp
             </button>
         </div>
     </div>
 
     <!-- Lightbox for image viewing -->
-    <div id="lightbox" class="lightbox" onclick="closeLightbox()">
-        <span class="lightbox-close">&times;</span>
-        <img id="lightbox-img" src="" alt="Imagen ampliada">
+    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Imagen ampliada">
+        <button type="button" class="lightbox-close" id="lightboxCloseBtn" aria-label="Cerrar imagen">&times;</button>
+        <img id="lightbox-img" class="lightbox-content" src="" alt="Imagen ampliada">
     </div>
 
-    <!-- Floating WhatsApp Contact Modal -->
-    <div id="whatsappContactModal" class="modal">
-        <div class="modal-content" style="max-width: 450px;">
-            <div class="modal-header">
-                <h3>Contacto WhatsApp</h3>
-                <button class="close-modal" id="closeWhatsappContactModal">&times;</button>
-            </div>
+    <!-- Floating WhatsApp Contact Modal (Low-friction) -->
+    <div id="whatsappContactModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="whatsappModalTitle">
+        <div class="modal-content whatsapp-modal-content">
+            <button type="button" class="close-modal" id="closeWhatsappContactModal" aria-label="Cerrar">&times;</button>
+            <h2 id="whatsappModalTitle"><i class="fa-brands fa-whatsapp" style="color: #25d366;"></i> Chat rápido por WhatsApp</h2>
             <div class="modal-body">
-                <p style="margin-bottom: 20px; font-size: 0.95rem; color: var(--text-light);">
-                    ¡Hola! Por favor completa tus datos para iniciar el chat con nosotros.
+                <p style="margin-bottom: 16px; font-size: 0.95rem; color: var(--text-light);">
+                    ¡Hola! Déjanos tu nombre y cuéntanos en qué te podemos ayudar.
                 </p>
                 <div class="form-group">
-                    <label for="contactName">Nombre Completo *</label>
-                    <input type="text" id="contactName" placeholder="Ingresa tu nombre">
-                </div>
-                
-                <div class="form-row" style="display: flex; gap: 15px; margin-bottom: 15px;">
-                    <div class="form-group" style="flex: 1; margin-bottom: 0;">
-                        <label for="contactTipoId">Tipo de Identificación *</label>
-                        <select id="contactTipoId" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
-                            <option value="">Seleccionar</option>
-                            <option value="CC">Cédula de Ciudadanía (CC)</option>
-                            <option value="CE">Cédula de Extranjería (CE)</option>
-                            <option value="TI">Tarjeta de Identidad (TI)</option>
-                            <option value="RC">Registro Civil (RC)</option>
-                            <option value="NIT">NIT</option>
-                            <option value="Otro">Otro</option>
-                        </select>
-                    </div>
-                    <div class="form-group" style="flex: 1; margin-bottom: 0;">
-                        <label for="contactNumeroId">Número de Identificación *</label>
-                        <input type="text" id="contactNumeroId" required placeholder="Número de documento" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
-                    </div>
+                    <label for="contactName">Tu Nombre *</label>
+                    <input type="text" id="contactName" placeholder="Ej: Laura Gómez" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="contactEmail">Email (Opcional)</label>
-                    <input type="email" id="contactEmail" placeholder="tu@email.com" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                    <label for="contactMessage">¿Qué prenda o talla buscas? (Opcional)</label>
+                    <textarea id="contactMessage" rows="2" placeholder="Ej: Busco un vestido de bautizo talla 1..."></textarea>
                 </div>
-                <div class="privacy-container" style="margin: 20px 0; padding: 15px; background: rgba(0,0,0,0.03); border-radius: 8px;">
-                    <div class="checkbox-group" style="display: flex; align-items: flex-start; margin-bottom: 15px;">
-                        <input type="checkbox" id="contactAuthCheck" style="margin-top: 5px; margin-right: 15px; transform: scale(1.4); cursor: pointer;">
-                        <label for="contactAuthCheck" style="font-size: 0.9rem; cursor: pointer; color: var(--text-dark);">
-                            Acepto y autorizo el tratamiento de mis datos personales de acuerdo con la Política de Tratamiento de Información.
-                        </label>
-                    </div>
-                    <div class="checkbox-group" style="display: flex; align-items: flex-start;">
-                        <input type="checkbox" id="contactPolicyCheck" style="margin-top: 5px; margin-right: 15px; transform: scale(1.4); cursor: pointer;">
-                        <label for="contactPolicyCheck" style="font-size: 0.9rem; cursor: pointer; color: var(--text-dark);">
-                            Acepto y autorizo la <a href="Doc/POLITICA-MUMINITA.pdf" target="_blank" style="color: var(--primary-color); text-decoration: underline; font-weight: bold;">Política de Tratamiento de Datos</a>.
+
+                <div class="privacy-container">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="contactAuthCheck">
+                        <label for="contactAuthCheck">
+                            Autorizo el tratamiento de mis datos personales según la <a href="Doc/POLITICA-MUMINITA.pdf" target="_blank" rel="noopener noreferrer">Política de Tratamiento de Datos</a>.
                         </label>
                     </div>
                 </div>
 
-                <div id="contactFormError" style="color: var(--error-color); font-size: 0.85rem; margin-bottom: 15px; display: none;">
-                    Por favor completa tu nombre y acepta las autorizaciones.
+                <div id="contactFormError" class="form-error" style="display: none; margin-bottom: 15px;">
+                    Por favor escribe tu nombre y acepta la autorización de datos.
                 </div>
 
-                <button id="confirmWhatsappContactBtn" class="btn btn-primary" style="width: 100%;" disabled>
+                <button type="button" id="confirmWhatsappContactBtn" class="btn btn-primary btn-full" disabled>
                     <i class="fa-brands fa-whatsapp"></i> Iniciar Chat
                 </button>
             </div>
@@ -738,7 +887,7 @@
 
     <!-- Config tienda (Supabase público + WhatsApp). Facturación solo en admin/ -->
     <script src="config.public.js"></script>
-    <script src="app.js?v=nocache"></script>
+    <script src="app.js?v=20261128"></script>
 </body>
 
 </html>
