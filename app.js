@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     const CFG = window.MUMINITA_PUBLIC_CONFIG || {
-        SUPABASE_URL: 'https://toryoblzisspbemtehcl.supabase.co',
-        SUPABASE_ANON_KEY: 'sb_publishable_0UVvh06wWLiIHg1e0msf7g_Qh9I4smr',
+        SUPABASE_URL: 'https://dsywgpgavmwbqwnyscne.supabase.co',
+        SUPABASE_ANON_KEY: 'sb_publishable_DYaKStQLVYEvnCYx5TxFRg_WPDb3ugV',
         PRODUCTOS_TABLE: 'productos',
         WHATSAPP_NUMBER: '573162545794'
     };
@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
         CUSTOMER_PROFILE: 'muminita_customer_profile'
     };
 
-    const CACHE_DURATION = 60 * 1000;
+    const CACHE_DURATION = 5 * 60 * 1000;
     const SUPABASE_STORAGE_URL = `${CFG.SUPABASE_URL}/storage/v1/object/public/productos`;
     const FALLBACK_IMG = 'https://placehold.co/600x600/f3f3f3/a1a1a1?text=Imagen+no+disponible';
 
@@ -75,7 +75,15 @@ document.addEventListener('DOMContentLoaded', () => {
         return basePrice;
     }
 
-    function formatDriveImage(url) {
+    function optimizeCloudinaryUrl(url, width = 0) {
+        if (!url || typeof url !== 'string') return url;
+        if (!url.includes('res.cloudinary.com/') || !url.includes('/image/upload/')) return url;
+        if (url.includes('/image/upload/f_auto') || url.includes('/image/upload/w_')) return url;
+        const transform = width > 0 ? `f_auto,q_auto,w_${width},c_limit` : 'f_auto,q_auto';
+        return url.replace('/image/upload/', `/image/upload/${transform}/`);
+    }
+
+    function formatDriveImage(url, targetWidth = 0) {
         if (!url || typeof url !== 'string') return 'https://placehold.co/600x600/f3f3f3/a1a1a1?text=Sin+Imagen';
         const cleanUrl = url.trim();
         if (cleanUrl.startsWith('http')) {
@@ -84,7 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (match && match[1]) {
                 return `https://drive.google.com/uc?export=view&id=${match[1]}`;
             }
-            return cleanUrl;
+            return optimizeCloudinaryUrl(cleanUrl, targetWidth);
         }
         return `${SUPABASE_STORAGE_URL}/${cleanUrl}`;
     }
@@ -660,7 +668,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const nombre = prod.Nombre || 'Prenda MumiNita';
         const categoria = prod.Categoria || 'Ropa Infantil';
         const imgRaw = prod.Imagen || prod.Imagen_URL || prod.Image;
-        const imgUrl = formatDriveImage(imgRaw);
+        const imgUrl = formatDriveImage(imgRaw, 480);
+        const imgZoomUrl = formatDriveImage(imgRaw, 900);
         const descripcionText = prod.Descripcion || prod.Descripción || '';
 
         const sizesInfo = getProductSizesInfo(prod);
@@ -769,7 +778,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         card.querySelector('.zoom-trigger-btn')?.addEventListener('click', (e) => {
             e.stopPropagation();
-            window.openLightbox(imgUrl);
+            window.openLightbox(imgZoomUrl);
         });
 
         // Size Chips interaction
@@ -1156,7 +1165,7 @@ document.addEventListener('DOMContentLoaded', () => {
         qvSelectedSize = preselectedSize;
 
         const idRef = prod.Referencia || prod.ID_Referencia || '';
-        const imgUrl = formatDriveImage(prod.Imagen || prod.Imagen_URL || prod.Image);
+        const imgUrl = formatDriveImage(prod.Imagen || prod.Imagen_URL || prod.Image, 900);
         const sizesInfo = getProductSizesInfo(prod);
         const tieneTallas = sizesInfo.length > 0;
         const stockGeneral = parseStock(prod.Stock, 99);
@@ -1400,7 +1409,7 @@ document.addEventListener('DOMContentLoaded', () => {
             cart.forEach(item => {
                 const idRef = item.Referencia || item.ID_Referencia;
                 const imgRaw = item.Imagen || item.Imagen_URL || item.Image;
-                const imgUrl = formatDriveImage(imgRaw);
+                const imgUrl = formatDriveImage(imgRaw, 180);
                 const precioUnidad = item.precioUnitario || getFinalPrice(item);
 
                 totalItems += item.cantidad;
